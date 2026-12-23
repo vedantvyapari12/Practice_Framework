@@ -375,3 +375,25 @@ npx playwright test --ui
 [HomePage.js](/C:/Users/vision/OneDrive/Desktop/Practice_Framework/pages/HomePage.js) contains the original Playwright documentation example.
 
 It is not used by the current OrangeHRM login or System Users tests. It can be retained as a reference or removed if it is no longer required.
+
+## 16. Jenkins Email Notification
+
+The Jenkins pipeline sends one email after every build, including success and failure.
+
+Required Jenkins configuration:
+
+1. Install the Jenkins **Email Extension** plugin.
+2. Open **Manage Jenkins > System**.
+3. Configure **SMTP server** and **SMTP port**.
+4. Configure Jenkins credentials for the mailbox used to send emails.
+5. Enable SMTP authentication and TLS/SSL if required.
+6. Configure **Extended E-mail Notification** with the sender address.
+7. Set the recipient in the pipeline environment:
+
+```groovy
+NOTIFICATION_EMAIL = 'vedantvyapari12@gmail.com'
+```
+
+For Gmail, use an app password instead of the normal account password when SMTP authentication is enabled.
+
+The pipeline uses `emailext` in the `always` post section, sends the `SUCCESS`, `FAILURE`, `UNSTABLE`, or `ABORTED` build status, and attaches the Jenkins console log.

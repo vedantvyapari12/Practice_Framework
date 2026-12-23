@@ -48,51 +48,36 @@ pipeline {
                 allowEmptyArchive: true,
                 fingerprint: true
             )
-        }
 
-        success {
-            emailext(
-                subject: "SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-                to: "${env.NOTIFICATION_EMAIL}",
-                body: """
-Hello Team,
+            script {
+                def buildStatus = currentBuild.currentResult ?: 'UNKNOWN'
 
-Playwright Automation Execution PASSED.
-
-Job: ${env.JOB_NAME}
-Build: #${env.BUILD_NUMBER}
-Status: SUCCESS
-
-Jenkins Build: ${env.BUILD_URL}
-Allure Report: ${env.BUILD_URL}allure/
-
-Regards,
-QA Automation Team
+                try {
+                    emailext(
+                        subject: "${buildStatus}: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
+                        to: env.NOTIFICATION_EMAIL,
+                        mimeType: 'text/html',
+                        attachLog: true,
+                        compressLog: true,
+                        body: """
+<p>Hello Team,</p>
+<p>Playwright Automation Execution finished.</p>
+<ul>
+  <li><b>Job:</b> ${env.JOB_NAME}</li>
+  <li><b>Build:</b> #${env.BUILD_NUMBER}</li>
+  <li><b>Status:</b> ${buildStatus}</li>
+  <li><b>Jenkins Build:</b> <a href="${env.BUILD_URL}">${env.BUILD_URL}</a></li>
+  <li><b>Allure Report:</b> <a href="${env.BUILD_URL}allure/">${env.BUILD_URL}allure/</a></li>
+</ul>
+<p>Please review the Jenkins log, Playwright report, and Allure report.</p>
+<p>Regards,<br/>QA Automation Team</p>
 """
-            )
-        }
-
-        failure {
-            emailext(
-                subject: "FAILURE: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-                to: "${env.NOTIFICATION_EMAIL}",
-                body: """
-Hello Team,
-
-Playwright Automation Execution FAILED.
-
-Job: ${env.JOB_NAME}
-Build: #${env.BUILD_NUMBER}
-Status: FAILURE
-
-Jenkins Build: ${env.BUILD_URL}
-
-Please check the Playwright and Allure reports.
-
-Regards,
-QA Automation Team
-"""
-            )
+                    )
+                    echo "Email notification sent to ${env.NOTIFICATION_EMAIL}"
+                } catch (Exception emailError) {
+                    echo "Email notification could not be sent: ${emailError.message}"
+                }
+            }
         }
     }
 }
