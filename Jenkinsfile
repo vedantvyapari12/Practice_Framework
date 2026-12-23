@@ -11,16 +11,9 @@ pipeline {
         cron('0 22 * * *')
     }
 
-    parameters {
-        string(
-            name: 'NOTIFICATION_EMAIL',
-            defaultValue: 'vedantvyapari12@gmail.com',
-            description: 'Email address for test execution notifications'
-        )
-    }
-
     environment {
         CI = 'true'
+        NOTIFICATION_EMAIL = 'vedantvyapari12@gmail.com'
     }
 
     stages {
@@ -60,7 +53,7 @@ pipeline {
         success {
             emailext(
                 subject: "SUCCESS: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-                to: "${params.NOTIFICATION_EMAIL}",
+                to: "${env.NOTIFICATION_EMAIL}",
                 body: """
 Hello Team,
 
@@ -82,7 +75,7 @@ QA Automation Team
         failure {
             emailext(
                 subject: "FAILURE: ${env.JOB_NAME} - Build #${env.BUILD_NUMBER}",
-                to: "${params.NOTIFICATION_EMAIL}",
+                to: "${env.NOTIFICATION_EMAIL}",
                 body: """
 Hello Team,
 
