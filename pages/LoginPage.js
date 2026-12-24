@@ -14,6 +14,15 @@ export class LoginPage {
   async login(username, password) {
     await this.usernameInput.fill(username);
     await this.passwordInput.fill(password);
+
+    const validationResponse = this.page.waitForResponse(
+      response =>
+        response.url().includes('/auth/validate') &&
+        response.request().method() === 'POST'
+    );
+
     await this.loginButton.click();
+    await validationResponse;
+    await this.page.waitForLoadState('domcontentloaded');
   }
 }

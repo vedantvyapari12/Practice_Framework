@@ -17,10 +17,25 @@ export class UserManagementPage {
 
   async searchByUsername(username) {
     await this.usernameInput.fill(username);
+
+    const searchResponse = this.page.waitForResponse(
+      response =>
+        response.url().includes('/api/v2/admin/users') &&
+        response.request().method() === 'GET'
+    );
+
     await this.searchButton.click();
+    await searchResponse;
   }
 
   async reset() {
+    const resetResponse = this.page.waitForResponse(
+      response =>
+        response.url().includes('/api/v2/admin/users') &&
+        response.request().method() === 'GET'
+    );
+
     await this.resetButton.click();
+    await resetResponse;
   }
 }
